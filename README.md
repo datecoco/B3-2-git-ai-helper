@@ -90,39 +90,79 @@ AI API 호출 (model / temperature / max-tokens)
 
 ## 🚀 실행 방법
 
-### 1️⃣ 설치
+> 💡 코드 블록 오른쪽 위 복사 버튼을 눌러 그대로 터미널에 붙여 넣으면 돼요.
+
+### 1️⃣ 설치 (처음 한 번만)
 
 ```bash
 git clone https://github.com/datecoco/B3-2-git-ai-helper.git
 cd B3-2-git-ai-helper
-pip3 install -r requirements.txt   # 또는 pip3 install truststore
+pip3 install -r requirements.txt
 ```
 
-### 2️⃣ API 키 설정
+### 2️⃣ API 키 설정 (터미널 창을 열 때마다)
 
-`~/.zshrc` 맨 아래에 한 줄을 추가하고 터미널을 새로 열어요.
+붙여 넣은 뒤 `YOUR_KEY` 자리만 내 키로 바꿔서 실행해요.
 
 ```bash
 export NATO_API_KEY="YOUR_KEY"
 ```
 
-> ⚠️ 키는 코드나 README에 적지 말고 환경변수로만 관리해요.
+키가 들어갔는지 확인 (키 값은 보이지 않고 「설정됨」만 나와요)
+
+```bash
+echo ${NATO_API_KEY:+설정됨}
+```
+
+> ⚠️ 키는 코드나 README에 적지 말고 환경변수로만 관리해요. 매번 넣기 귀찮으면 위 `export` 줄을 `~/.zshrc` 맨 아래에 추가해요.
 
 ### 3️⃣ 실행
 
-이 도구를 쓰려는 프로젝트의 **git 저장소 루트**에서 `main.py` 경로를 지정해 실행해요.
+`B3-2-git-ai-helper` 폴더 안에서, 파일을 수정한 상태로 실행해요.
+
+📝 커밋 메시지
 
 ```bash
-python3 main.py commit                                 # 커밋 메시지
-python3 main.py pr                                     # PR 제목 + 본문
-python3 main.py pr --safe-mode                         # 민감정보 가리고 실행
-python3 main.py pr --temperature 0                     # 일관된 결과
-python3 main.py pr --temperature 1.5                   # 다양한 결과
-python3 main.py commit --max-tokens 50                 # 답변 길이 제한
-python3 main.py commit --model gpt-5.4-mini            # 모델 지정
+python3 main.py commit
 ```
 
-> 💡 `git diff`를 읽기 때문에 파일을 수정한 상태에서 실행해야 해요. 바뀐 게 없으면 "변경 사항이 없습니다"가 나와요.
+🔀 PR 제목 + 본문
+
+```bash
+python3 main.py pr
+```
+
+🔒 민감정보 가리고 실행
+
+```bash
+python3 main.py pr --safe-mode
+```
+
+🌡️ 일관된 결과 (temperature 0)
+
+```bash
+python3 main.py pr --temperature 0
+```
+
+🎨 다양한 결과 (temperature 1.5)
+
+```bash
+python3 main.py pr --temperature 1.5
+```
+
+✂️ 답변 길이 제한
+
+```bash
+python3 main.py commit --max-tokens 50
+```
+
+🤖 모델 지정
+
+```bash
+python3 main.py commit --model gpt-5.4-mini
+```
+
+> 💡 `git diff`를 읽기 때문에 바뀐 게 없으면 "변경 사항이 없습니다"가 나와요. 수동 테스트의 준비 단계로 테스트용 변경을 만들 수 있어요.
 
 ---
 

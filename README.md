@@ -140,18 +140,18 @@ git add sample.txt && git commit -m "test: 수동 테스트용 파일 추가"
 echo "hello world" > sample.txt
 ```
 
-| 번호 | 테스트 상황 | 실행 방법 | 기대 결과 | 체크리스트 |
-|------|------------|-----------|-----------|-----------|
-| 1 | 커밋 메시지 생성 | `python3 main.py commit` | `[INFO]` 로그 후 `--- Commit Message ---` 아래에 커밋 메시지 출력 | E01 |
-| 2 | PR 초안 생성 | `python3 main.py pr` | `--- PR Title ---`과 `--- PR Body ---` 출력, 본문에 `## Why` · `## What` · `## How to Test`가 있고 각 섹션에 `-` 불릿 1개 이상, `[WARN]` 없음 | E02, E05 |
-| 3 | API 키 없음 | `NATO_API_KEY= python3 main.py commit` | `[ERROR] NATO_API_KEY 환경변수가 설정되지 않았습니다.`와 설정 예시 출력 후 종료 | E03 |
-| 4 | 변경 사항 없음 | `git stash` → `python3 main.py commit` → `git stash pop` | `[INFO] 변경 사항이 없습니다. 생성하지 않고 종료합니다.` 출력, AI 호출 안 함 | E04 |
-| 5 | temperature 비교 | `python3 main.py pr --temperature 0` / `python3 main.py pr --temperature 1.5` | 0은 간결하게, 1.5는 제목이 길어지거나 불릿이 늘어나는 등 차이 (AI 답은 실행마다 조금씩 달라짐) | E06 |
-| 6 | 길이·형식 규칙 | 1, 2번 결과 확인 | 커밋 제목·PR 제목이 50자 이하, PR은 Why / What / How to Test 순서와 섹션별 불릿 유지. 규칙을 어기면 제목은 잘리고, PR은 `[WARN] 형식 확인 필요: ...` 출력 | E07 |
-| 7 | 잘못된 API 키 | `NATO_API_KEY=wrong python3 main.py commit` | `[ERROR] AI API 오류 (HTTP 401): ...`와 `API 키가 올바른지 확인하세요.` 출력 후 종료 | E11 |
-| 8 | git 저장소 밖에서 실행 | `cd /tmp && python3 <프로젝트 경로>/main.py commit` | `[ERROR] git 명령 실패: ...`와 `git 저장소 루트에서 실행했는지 확인하세요.` 출력 후 종료 | E11 |
-| 9 | safe-mode 민감정보 가리기 | `echo 'contact: fake@example.com' >> sample.txt`, `echo 'api_key = sk-test1234567890' >> sample.txt` 후 `python3 main.py commit --safe-mode` | `[INFO] safe-mode: 민감정보 마스킹, 최대 200줄 적용` 출력, 결과 메시지에 `fake@example.com`이나 `sk-test1234567890`이 그대로 나오지 않음 | E17 |
-| 10 | AI 호출 횟수 로그 | 1, 2번 결과의 마지막 줄 확인 | `[INFO] AI API 호출 횟수: 1회` 출력 | - |
+| 번호 | 테스트 상황 | 실행 방법 | 기대 결과 |
+|------|------------|-----------|-----------|
+| 1 | 커밋 메시지 생성 | `python3 main.py commit` | `[INFO]` 로그 후 `--- Commit Message ---` 아래에 커밋 메시지 출력 |
+| 2 | PR 초안 생성 | `python3 main.py pr` | `--- PR Title ---`과 `--- PR Body ---` 출력, 본문에 `## Why` · `## What` · `## How to Test`가 있고 각 섹션에 `-` 불릿 1개 이상, `[WARN]` 없음 |
+| 3 | API 키 없음 | `NATO_API_KEY= python3 main.py commit` | `[ERROR] NATO_API_KEY 환경변수가 설정되지 않았습니다.`와 설정 예시 출력 후 종료 |
+| 4 | 변경 사항 없음 | `git stash` → `python3 main.py commit` → `git stash pop` | `[INFO] 변경 사항이 없습니다. 생성하지 않고 종료합니다.` 출력, AI 호출 안 함 |
+| 5 | temperature 비교 | `python3 main.py pr --temperature 0` / `python3 main.py pr --temperature 1.5` | 0은 간결하게, 1.5는 제목이 길어지거나 불릿이 늘어나는 등 차이 (AI 답은 실행마다 조금씩 달라짐) |
+| 6 | 길이·형식 규칙 | 1, 2번 결과 확인 | 커밋 제목·PR 제목이 50자 이하, PR은 Why / What / How to Test 순서와 섹션별 불릿 유지. 규칙을 어기면 제목은 잘리고, PR은 `[WARN] 형식 확인 필요: ...` 출력 |
+| 7 | 잘못된 API 키 | `NATO_API_KEY=wrong python3 main.py commit` | `[ERROR] AI API 오류 (HTTP 401): ...`와 `API 키가 올바른지 확인하세요.` 출력 후 종료 |
+| 8 | git 저장소 밖에서 실행 | `cd /tmp && python3 <프로젝트 경로>/main.py commit` | `[ERROR] git 명령 실패: ...`와 `git 저장소 루트에서 실행했는지 확인하세요.` 출력 후 종료 |
+| 9 | safe-mode 민감정보 가리기 | `echo 'contact: fake@example.com' >> sample.txt`, `echo 'api_key = sk-test1234567890' >> sample.txt` 후 `python3 main.py commit --safe-mode` | `[INFO] safe-mode: 민감정보 마스킹, 최대 200줄 적용` 출력, 결과 메시지에 `fake@example.com`이나 `sk-test1234567890`이 그대로 나오지 않음 |
+| 10 | AI 호출 횟수 로그 | 1, 2번 결과의 마지막 줄 확인 | `[INFO] AI API 호출 횟수: 1회` 출력 |
 
 > ✅ **체크 방법:** 결과가 기대 결과와 같으면 ✅로 표시해요.
 > ⚠️ 9번에서 쓰는 값은 테스트용 가짜 값이에요. 실제 키는 절대 넣지 않아요.

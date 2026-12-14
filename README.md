@@ -90,79 +90,39 @@ AI API 호출 (model / temperature / max-tokens)
 
 ## 🚀 실행 방법
 
-> 💡 코드 블록 오른쪽 위 복사 버튼을 눌러 그대로 터미널에 붙여 넣으면 돼요.
-
-### 1️⃣ 설치 (처음 한 번만)
+### 1️⃣ 설치
 
 ```bash
 git clone https://github.com/datecoco/B3-2-git-ai-helper.git
 cd B3-2-git-ai-helper
-pip3 install -r requirements.txt
+pip3 install -r requirements.txt   # 또는 pip3 install truststore
 ```
 
-### 2️⃣ API 키 설정 (터미널 창을 열 때마다)
+### 2️⃣ API 키 설정
 
-붙여 넣은 뒤 `YOUR_KEY` 자리만 내 키로 바꿔서 실행해요.
+`~/.zshrc` 맨 아래에 한 줄을 추가하고 터미널을 새로 열어요.
 
 ```bash
 export NATO_API_KEY="YOUR_KEY"
 ```
 
-키가 들어갔는지 확인 (키 값은 보이지 않고 「설정됨」만 나와요)
-
-```bash
-echo ${NATO_API_KEY:+설정됨}
-```
-
-> ⚠️ 키는 코드나 README에 적지 말고 환경변수로만 관리해요. 매번 넣기 귀찮으면 위 `export` 줄을 `~/.zshrc` 맨 아래에 추가해요.
+> ⚠️ 키는 코드나 README에 적지 말고 환경변수로만 관리해요.
 
 ### 3️⃣ 실행
 
-`B3-2-git-ai-helper` 폴더 안에서, 파일을 수정한 상태로 실행해요.
-
-📝 커밋 메시지
+이 도구를 쓰려는 프로젝트의 **git 저장소 루트**에서 `main.py` 경로를 지정해 실행해요.
 
 ```bash
-python3 main.py commit
+python3 main.py commit                                 # 커밋 메시지
+python3 main.py pr                                     # PR 제목 + 본문
+python3 main.py pr --safe-mode                         # 민감정보 가리고 실행
+python3 main.py pr --temperature 0                     # 일관된 결과
+python3 main.py pr --temperature 1.5                   # 다양한 결과
+python3 main.py commit --max-tokens 50                 # 답변 길이 제한
+python3 main.py commit --model gpt-5.4-mini            # 모델 지정
 ```
 
-🔀 PR 제목 + 본문
-
-```bash
-python3 main.py pr
-```
-
-🔒 민감정보 가리고 실행
-
-```bash
-python3 main.py pr --safe-mode
-```
-
-🌡️ 일관된 결과 (temperature 0)
-
-```bash
-python3 main.py pr --temperature 0
-```
-
-🎨 다양한 결과 (temperature 1.5)
-
-```bash
-python3 main.py pr --temperature 1.5
-```
-
-✂️ 답변 길이 제한
-
-```bash
-python3 main.py commit --max-tokens 50
-```
-
-🤖 모델 지정
-
-```bash
-python3 main.py commit --model gpt-5.4-mini
-```
-
-> 💡 `git diff`를 읽기 때문에 바뀐 게 없으면 "변경 사항이 없습니다"가 나와요. 수동 테스트의 준비 단계로 테스트용 변경을 만들 수 있어요.
+> 💡 `git diff`를 읽기 때문에 파일을 수정한 상태에서 실행해야 해요. 바뀐 게 없으면 "변경 사항이 없습니다"가 나와요.
 
 ---
 
@@ -180,18 +140,102 @@ git add sample.txt && git commit -m "test: 수동 테스트용 파일 추가"
 echo "hello world" > sample.txt
 ```
 
-| 번호 | 테스트 상황 | 실행 방법 | 기대 결과 |
-|------|------------|-----------|-----------|
-| 1 | 커밋 메시지 생성 | `python3 main.py commit` | `[INFO]` 로그 후 `--- Commit Message ---` 아래에 커밋 메시지 출력 |
-| 2 | PR 초안 생성 | `python3 main.py pr` | `--- PR Title ---`과 `--- PR Body ---` 출력, 본문에 `## Why` · `## What` · `## How to Test`가 있고 각 섹션에 `-` 불릿 1개 이상, `[WARN]` 없음 |
-| 3 | API 키 없음 | `NATO_API_KEY= python3 main.py commit` | `[ERROR] NATO_API_KEY 환경변수가 설정되지 않았습니다.`와 설정 예시 출력 후 종료 |
-| 4 | 변경 사항 없음 | `git stash` → `python3 main.py commit` → `git stash pop` | `[INFO] 변경 사항이 없습니다. 생성하지 않고 종료합니다.` 출력, AI 호출 안 함 |
-| 5 | temperature 비교 | `python3 main.py pr --temperature 0` / `python3 main.py pr --temperature 1.5` | 0은 간결하게, 1.5는 제목이 길어지거나 불릿이 늘어나는 등 차이 (AI 답은 실행마다 조금씩 달라짐) |
-| 6 | 길이·형식 규칙 | 1, 2번 결과 확인 | 커밋 제목·PR 제목이 50자 이하, PR은 Why / What / How to Test 순서와 섹션별 불릿 유지. 규칙을 어기면 제목은 잘리고, PR은 `[WARN] 형식 확인 필요: ...` 출력 |
-| 7 | 잘못된 API 키 | `NATO_API_KEY=wrong python3 main.py commit` | `[ERROR] AI API 오류 (HTTP 401): ...`와 `API 키가 올바른지 확인하세요.` 출력 후 종료 |
-| 8 | git 저장소 밖에서 실행 | `cd /tmp && python3 <프로젝트 경로>/main.py commit` | `[ERROR] git 명령 실패: ...`와 `git 저장소 루트에서 실행했는지 확인하세요.` 출력 후 종료 |
-| 9 | safe-mode 민감정보 가리기 | `echo 'contact: fake@example.com' >> sample.txt`, `echo 'api_key = sk-test1234567890' >> sample.txt` 후 `python3 main.py commit --safe-mode` | `[INFO] safe-mode: 민감정보 마스킹, 최대 200줄 적용` 출력, 결과 메시지에 `fake@example.com`이나 `sk-test1234567890`이 그대로 나오지 않음 |
-| 10 | AI 호출 횟수 로그 | 1, 2번 결과의 마지막 줄 확인 | `[INFO] AI API 호출 횟수: 1회` 출력 |
+### 1️⃣ 커밋 메시지 생성
+
+```bash
+python3 main.py commit
+```
+
+✅ **기대 결과:** `[INFO]` 로그 후 `--- Commit Message ---` 아래에 커밋 메시지 출력
+
+### 2️⃣ PR 초안 생성
+
+```bash
+python3 main.py pr
+```
+
+✅ **기대 결과:** `--- PR Title ---`과 `--- PR Body ---` 출력, 본문에 `## Why` · `## What` · `## How to Test`가 있고 각 섹션에 `-` 불릿 1개 이상, `[WARN]` 없음
+
+### 3️⃣ API 키 없음
+
+```bash
+NATO_API_KEY= python3 main.py commit
+```
+
+✅ **기대 결과:** `[ERROR] NATO_API_KEY 환경변수가 설정되지 않았습니다.`와 설정 예시 출력 후 종료
+
+### 4️⃣ 변경 사항 없음
+
+변경을 잠시 치워 두고 실행한 뒤, 다시 되돌려요.
+
+```bash
+git stash
+python3 main.py commit
+git stash pop
+```
+
+✅ **기대 결과:** `[INFO] 변경 사항이 없습니다. 생성하지 않고 종료합니다.` 출력, AI 호출 안 함
+
+### 5️⃣ temperature 비교
+
+temperature 0
+
+```bash
+python3 main.py pr --temperature 0
+```
+
+temperature 1.5
+
+```bash
+python3 main.py pr --temperature 1.5
+```
+
+✅ **기대 결과:** 0은 간결하게, 1.5는 제목이 길어지거나 불릿이 늘어나는 등 차이 (AI 답은 실행마다 조금씩 달라짐)
+
+### 6️⃣ 길이·형식 규칙
+
+1️⃣, 2️⃣ 결과를 보고 확인해요. (실행할 명령 없음)
+
+✅ **기대 결과:** 커밋 제목·PR 제목이 50자 이하, PR은 Why / What / How to Test 순서와 섹션별 불릿 유지. 규칙을 어기면 제목은 잘리고, PR은 `[WARN] 형식 확인 필요: ...` 출력
+
+### 7️⃣ 잘못된 API 키
+
+```bash
+NATO_API_KEY=wrong python3 main.py commit
+```
+
+✅ **기대 결과:** `[ERROR] AI API 오류 (HTTP 401): ...`와 `API 키가 올바른지 확인하세요.` 출력 후 종료
+
+### 8️⃣ git 저장소 밖에서 실행
+
+git 저장소가 아닌 `/tmp` 폴더로 잠깐 이동해서 실행한 뒤, 원래 폴더로 돌아와요.
+
+```bash
+P=$(pwd)
+cd /tmp
+python3 "$P/main.py" commit
+cd "$P"
+```
+
+✅ **기대 결과:** `[ERROR] git 명령 실패: ...`와 `git 저장소 루트에서 실행했는지 확인하세요.` 출력 후 종료
+
+### 9️⃣ safe-mode 민감정보 가리기
+
+테스트용 가짜 이메일과 가짜 키를 `sample.txt`에 넣고 실행해요.
+
+```bash
+echo 'contact: fake@example.com' >> sample.txt
+echo 'api_key = sk-test1234567890' >> sample.txt
+python3 main.py commit --safe-mode
+```
+
+✅ **기대 결과:** `[INFO] safe-mode: 민감정보 마스킹, 최대 200줄 적용` 출력, 결과 메시지에 `fake@example.com`이나 `sk-test1234567890`이 그대로 나오지 않음
+
+### 🔟 AI 호출 횟수 로그
+
+1️⃣, 2️⃣ 결과의 마지막 줄을 확인해요. (실행할 명령 없음)
+
+✅ **기대 결과:** `[INFO] AI API 호출 횟수: 1회` 출력
 
 > ✅ **체크 방법:** 결과가 기대 결과와 같으면 ✅로 표시해요.
 > ⚠️ 9번에서 쓰는 값은 테스트용 가짜 값이에요. 실제 키는 절대 넣지 않아요.
